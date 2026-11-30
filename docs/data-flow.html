@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux build123d → CATIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical flow diagram for the team
+   IDEA a drafting sheet: zones as coloured columns, the data's route drawn through them like a routing line
+   PICTURE the route itself: eleven stations across four zones, one accent line joining them in order
+   COLOUR off-white paper, steel blue, near-black ink, one orange accent for the data's path
+   TYPE Inter Tight display + Inter text + DM Mono for code
+   LAYOUT title and conclusion on top, the full-width zone diagram beneath; on phone, zones collapse into a single tagged column */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F4,#121519);--sheet:light-dark(#FFFFFF,#1A1E24);--ink:light-dark(#14181F,#E9ECEF);--muted:light-dark(#5A616B,#9AA3AD);--main:light-dark(#1F4E8C,#7FAEE8);--accent:light-dark(#E4572E,#FF7A52);--rule:light-dark(#E3E6EA,#262B33);--zApp:light-dark(#E6EEF8,#17243A);--zLink:light-dark(#EEEEEA,#1D2024);--zPc:light-dark(#F7F7F4,#15181D);--zCat:light-dark(#FBEAE3,#2A1C17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,50px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;max-width:22ch}
+h2{font:700 26px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+.lede{font-size:18px;max-width:68ch;margin:0;color:var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig{border-top:3px solid var(--main);padding-top:8px}
+.fig b{display:block;font:700 30px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.fig span{font-size:13px;color:var(--muted)}
+code,.mono{font-family:"DM Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+.diagram{position:relative;margin-top:28px;border:1.5px solid var(--ink);border-radius:12px;background:var(--sheet);overflow:hidden}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.zhead{padding:14px 16px;font-weight:600;border-bottom:1.5px solid var(--ink)}
+.zhead small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.z1{background:var(--zApp)}.z2{background:var(--zLink)}.z3{background:var(--zPc)}.z4{background:var(--zCat)}
+.zones>.zhead+.zhead{border-left:1px solid var(--rule)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px;padding:22px 0 26px;background:linear-gradient(90deg,var(--zApp) 0 25%,var(--zLink) 25% 50%,var(--zPc) 50% 75%,var(--zCat) 75%)}
+.grid>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.st{position:relative;z-index:1;margin:0 12px;background:var(--sheet);border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px 12px;box-shadow:4px 4px 0 color-mix(in srgb,var(--main) 18%,transparent)}
+.st h3{margin:0 0 4px;font:600 17px/1.25 Inter,sans-serif}
+.st p{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.st p code{color:var(--ink)}
+.st .file{display:block;margin-top:6px;font-size:12.5px;color:var(--main)}
+.st.key{border-color:var(--accent)}
+.st .ztag{display:none}
+.note{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--accent);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin-right:8px}
+.legend i.back{border-top-style:dashed;border-color:var(--main)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.cols p,.cols li{font-size:15.5px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:6px}
+.foot{font-size:13px;color:var(--muted)}
+@media(max-width:860px){.head{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .zones{display:none}
+ .grid{grid-template-columns:1fr;background:var(--sheet);padding-left:34px}
+ .st{grid-column:1/-1!important;margin:0 12px 0 0}
+ .st .ztag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-bottom:6px;border:1px solid var(--rule)}
+ .st[data-z="1"] .ztag{background:var(--zApp)}.st[data-z="2"] .ztag{background:var(--zLink)}.st[data-z="3"] .ztag{background:var(--zPc)}.st[data-z="4"] .ztag{background:var(--zCat)}
+}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+ <div class="head">
+  <div>
+   <h1>Une donnée fait l'aller-retour, vérifiée à chaque feature</h1>
+   <p class="lede">Le modèle build123d est tracé en un arbre JSON neutre côté app. Cet arbre voyage jusqu'au PC Windows, où <code>catia_mcp.tree</code> le rejoue dans CATIA en features natives. Chaque feature est mesurée contre la référence build123d, puis un rapport repart vers l'app. L'arbre n'est que des données : aucun code venu de l'app n'est exécuté.</p>
+  </div>
+  <div class="figs">
+   <div class="fig"><b>11</b><span>étapes de l'aller-retour</span></div>
+   <div class="fig"><b>4</b><span>zones traversées</span></div>
+   <div class="fig"><b>1</b><span>thread COM gardé</span></div>
+  </div>
+ </div>
+
+ <div class="diagram">
+  <div class="zones">
+   <div class="zhead z1">App<small>hébergée, build123d</small></div>
+   <div class="zhead z2">Lien<small>app ↔ PC</small></div>
+   <div class="zhead z3">PC Windows<small>catia_mcp.tree</small></div>
+   <div class="zhead z4">CATIA<small>V5 ou 3DEXPERIENCE, via COM</small></div>
+  </div>
+  <div class="grid" id="grid">
+   <svg id="route" aria-hidden="true"></svg>
+   <div class="st" data-z="1" style="grid-column:1"><span class="ztag">App</span><h3>Modèle build123d</h3><p>Un script Python décrit la pièce : <code>BuildPart</code>, <code>Box</code>, <code>Hole</code>…</p></div>
+   <div class="st key" data-z="1" style="grid-column:1/3"><span class="ztag">App</span><h3>Traçage en arbre v1</h3><p>JSON neutre en coordonnées monde : <code>sketch</code>, <code>extrude</code>, <code>hole</code>, <code>fillet</code>… Pour un assemblage, le STEP du même modèle l'accompagne.</p><span class="file mono">docs/feature-tree.md</span></div>
+   <div class="st" data-z="2" style="grid-column:2/4"><span class="ztag">Lien</span><h3>Transport du job</h3><p>Le PC appelle : long-poll <code>GET /api/catia-link/device/next</code> et reçoit <code>catia/build_tree</code>. En local : <code>python -m catia_mcp.tree build TREE.json</code>.</p><span class="note">Lien : PR #12, pas encore fusionnée</span></div>
+   <div class="st" data-z="3" style="grid-column:3"><span class="ztag">PC Windows</span><h3>Référence attendue</h3><p>build123d recalcule volume, aire et centre de gravité de chaque corps, après chaque feature.</p><span class="file mono">tree/reference.py</span></div>
+   <div class="st" data-z="3" style="grid-column:3/5"><span class="ztag">PC → CATIA</span><h3>Connexion et sonde</h3><p>S'attache au CATIA ouvert, sans jamais le lancer. Tous les appels passent par un <code>ComWorker</code> : un dialogue modal donne <code>BLOCKED_BY_DIALOG</code> au lieu de bloquer. Puis sonde des capacités.</p><span class="file mono">connection.py · com_guard.py · capabilities.py</span></div>
+   <div class="st key" data-z="3" style="grid-column:3"><span class="ztag">PC Windows</span><h3>Preflight</h3><p>Une seule feature non supportée, ou que cette installation ne sait pas faire, et l'arbre entier est refusé, avec les raisons.</p><span class="file mono">tree/preflight.py</span></div>
+   <div class="st key" data-z="4" style="grid-column:4"><span class="ztag">CATIA</span><h3>Construction native</h3><p><code>TreeBuilder</code> : <code>Sketches.Add</code>, <code>AddNewPad</code>, <code>AddNewHoleFromSketch</code>… Style « human » : Pad et Pocket directs dans le corps, cotes en paramètres et formules.</p><span class="file mono">tree/builder.py</span></div>
+   <div class="st" data-z="4" style="grid-column:3/5"><span class="ztag">CATIA ↔ PC</span><h3>Vérification par feature</h3><p>Volume et centre de gravité mesurés dans CATIA, comparés aux attendus. Une feature à l'envers est retournée une fois, sinon la construction s'arrête.</p></div>
+   <div class="st" data-z="4" style="grid-column:4"><span class="ztag">CATIA</span><h3>Éditabilité</h3><p>Le premier Pad est allongé de 1 mm, le volume doit bouger, puis il est rétabli.</p></div>
+   <div class="st" data-z="4" style="grid-column:4"><span class="ztag">CATIA</span><h3>En option</h3><p>Matériaux et propriétés, assemblage, contraintes, mise en plan, collisions.</p><span class="file mono">--assembly · --drawing · --clashes</span></div>
+   <div class="st key" data-z="3" style="grid-column:1/4"><span class="ztag">PC → Lien → App</span><h3>Rapport</h3><p><code>tree_report.json</code> : <code>success</code>, <code>native_history</code>, <code>editable</code>, <code>parts_detail</code> (volume CATIA et volume build123d), <code>error</code> (partie, feature, message). Renvoyé à l'app sur <code>/device/result</code>.</p></div>
+  </div>
+ </div>
+ <div class="legend"><span><i></i>trajet de la donnée</span><span><i class="back"></i>retour du rapport</span><span>Bord orange : étape où l'arbre peut être refusé ou vérifié</span></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--rule)"><div class="wrap cols">
+ <div><h2>Ce qui voyage</h2><p>Aller : un arbre JSON version 1, et un STEP pour les assemblages. Retour : un rapport JSON. La géométrie CATIA reste sur le PC et rien n'est enregistré : chaque pièce reste ouverte dans sa fenêtre.</p></div>
+ <div><h2>Où ça peut s'arrêter</h2><ul><li>Preflight : feature non supportée, arbre refusé en entier.</li><li>Dialogue CATIA : session bloquée jusqu'à fermeture.</li><li>Volume différent après une feature : erreur avec la partie et la feature.</li><li>Budget dépassé : 170 s par défaut.</li></ul></div>
+ <div><h2>Validé en live</h2><p>3DEXPERIENCE R428 SP6 pour les premières tranches. Les deuxièmes tranches (Part Design, GSD, mise en plan), les chemins CATIA V5 et le lien app ↔ PC n'ont tourné que contre les faux objets des tests.</p></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><p class="foot">D'après le dépôt catia-bridge : <code>catia_mcp/tree/__main__.py</code> (<code>_build</code>), <code>docs/feature-tree.md</code>, <code>docs/coverage.md</code> et la PR #12.</p></div></section>
+
+<script>
+{
+ const grid = document.getElementById('grid'), svg = document.getElementById('route');
+ const draw = () => {
+  const g = grid.getBoundingClientRect(), cards = [...grid.querySelectorAll('.st')];
+  const narrow = window.matchMedia('(max-width:760px)').matches;
+  svg.setAttribute('viewBox', '0 0 ' + g.width + ' ' + g.height);
+  const pts = cards.map(c => { const r = c.getBoundingClientRect(); return { x: r.left - g.left + r.width / 2, top: r.top - g.top, bot: r.bottom - g.top, l: r.left - g.left }; });
+  let d = '', back = '';
+  if (narrow) {
+   const x = 17;
+   d = 'M' + x + ' ' + (pts[0].top + 18) + ' V' + (pts[pts.length - 2].bot);
+   back = 'M' + x + ' ' + (pts[pts.length - 2].bot) + ' V' + (pts[pts.length - 1].top + 18);
+   d += pts.slice(0, -1).map(p => ' M' + (x - 5) + ' ' + (p.top + 18) + ' h10').join('');
+  } else {
+   for (let i = 0; i < pts.length - 2; i++) {
+    const a = pts[i], b = pts[i + 1], my = (a.bot + b.top) / 2;
+    d += 'M' + a.x + ' ' + a.bot + ' V' + my + ' H' + b.x + ' V' + b.top + ' ';
+   }
+   const a = pts[pts.length - 2], b = pts[pts.length - 1], my = (a.bot + b.top) / 2;
+   back = 'M' + a.x + ' ' + a.bot + ' V' + my + ' H' + b.x + ' V' + b.top;
+  }
+  svg.innerHTML = '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>' +
+   '<path d="' + back + '" fill="none" stroke="var(--main)" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>';
+ };
+ const ro = new ResizeObserver(draw); ro.observe(grid);
+ window.addEventListener('load', draw);
+}
+</script>
+</body>
+</html>

@@ -64,6 +64,7 @@ tree carries them: see [materials-properties.md](materials-properties.md).
 | `sweep` along a `helix`, `thread`, `hole` `pattern` user, `move`, `mirror_in_place` | See [part-design.md](part-design.md): a GSD Helix and a Rib or Slot, a cosmetic Thread, a Hole and a User Pattern, Rotate and Translate, Symmetry. Not run live yet (m11 fixtures) |
 
 What the bridge covers of each CATIA workbench: [coverage.md](coverage.md).
+How a model travels from build123d to CATIA and back: [data-flow.md](data-flow.md).
 
 Surface features (`surface`, `join_surfaces`, `split_surface`, `thicken`,
 `close_surface`, `trim_surfaces`, `extract`) and 3D curves (`curve`) are in
